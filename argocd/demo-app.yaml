@@ -1,0 +1,17 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: demo-app
+  namespace: argocd # Applications live where Argo CD runs
+spec:
+  project: default
+  source: # WHAT to deploy
+    repoURL: https://github.com/emiliyadobro/demo-gitops.git
+    targetRevision: main
+    path: apps/demo/base
+  destination: # WHERE to deploy it
+    server: https://kubernetes.default.svc # this same cluster
+    namespace: demo
+  syncPolicy: # no "automated" block, so syncing is manual for now
+    syncOptions:
+      - CreateNamespace=true
