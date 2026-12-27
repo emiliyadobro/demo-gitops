@@ -12,6 +12,9 @@ spec:
   destination: # WHERE to deploy it
     server: https://kubernetes.default.svc # this same cluster
     namespace: demo
-  syncPolicy: # no "automated" block, so syncing is manual for now
+  syncPolicy:
+    automated:
+      selfHeal: true   # undo manual changes in the cluster
+      prune: true      # delete resources that were removed from Git
     syncOptions:
       - CreateNamespace=true
