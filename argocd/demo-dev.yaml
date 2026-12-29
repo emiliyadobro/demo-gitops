@@ -1,0 +1,20 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: demo-dev
+  namespace: argocd # Applications live where Argo CD runs
+spec:
+  project: default
+  source: # WHAT to deploy
+    repoURL: https://github.com/emiliyadobro/demo-gitops.git
+    targetRevision: main
+    path: apps/demo/overlays/dev
+  destination: # WHERE to deploy it
+    server: https://kubernetes.default.svc # this same cluster
+    namespace: demo-dev
+  syncPolicy:
+    automated:
+      selfHeal: true # undo manual changes in the cluster
+      prune: true # delete resources that were removed from Git
+    syncOptions:
+      - CreateNamespace=true
