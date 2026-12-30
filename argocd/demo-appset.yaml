@@ -1,0 +1,35 @@
+# Generates one Application per environment: demo-dev, demo-staging, demo-prod.
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: demo
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"] # fail on a typo instead of leaving a blank
+  generators:
+    - list:
+        elements: # add an environment here, plus its overlay
+          - env: dev
+          - env: staging
+          - env: prod
+  syncPolicy:
+    preserveResourcesOnDeletion: true # deleting this set must not delete the pods
+  template:
+    metadata:
+      name: "demo-{{.env}}"
+    spec:
+      project: default
+      source: # WHAT to deploy
+        repoURL: https://github.com/emiliyadobro/demo-gitops.git
+        targetRevision: main
+        path: "apps/demo/overlays/{{.env}}"
+      destination: # WHERE to deploy it
+        server: https://kubernetes.default.svc # this same cluster
+        namespace: "demo-{{.env}}"
+      syncPolicy:
+        automated:
+          selfHeal: true # undo manual changes in the cluster
+          prune: true # delete resources that were removed from Git
+        syncOptions:
+          - CreateNamespace=true
