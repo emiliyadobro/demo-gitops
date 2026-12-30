@@ -1,0 +1,9 @@
+# Groups everything Kargo needs for demo-app. Kargo creates a namespace
+# called "demo" to match; the Warehouse, Stages and token will live there.
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Project
+metadata:
+  name: demo
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1" # create this before the things inside it
+    argocd.argoproj.io/sync-options: Prune=false # deleting it would delete the namespace too
