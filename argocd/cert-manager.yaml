@@ -1,0 +1,25 @@
+# Creates and renews TLS certificates. Kargo's webhook needs one.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: cert-manager
+  namespace: argocd
+spec:
+  project: default
+  source: # a Helm chart this time, not a folder in our repo
+    repoURL: https://charts.jetstack.io
+    chart: cert-manager
+    targetRevision: v1.22.0 # pinned, so upgrades only happen through a PR
+    helm:
+      valuesObject:
+        crds:
+          enabled: true # also install the Certificate and Issuer types
+  destination:
+    server: https://kubernetes.default.svc # this same cluster
+    namespace: cert-manager
+  syncPolicy:
+    automated:
+      selfHeal: true # undo manual changes in the cluster
+      prune: true # delete resources that were removed from Git
+    syncOptions:
+      - CreateNamespace=true
