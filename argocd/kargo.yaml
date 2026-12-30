@@ -1,0 +1,33 @@
+# Promotes new versions through dev, staging and prod.
+# Before the first install, create the Secret "kargo-admin-credentials" by hand
+# in the "kargo" namespace. This repo is public, so its values must not be here.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kargo
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: ghcr.io/akuity/kargo-charts # an OCI registry, so no https://
+    chart: kargo
+    targetRevision: 1.12.10 # pinned, so upgrades only happen through a PR
+    helm:
+      valuesObject:
+        api:
+          secret:
+            name: kargo-admin-credentials # only the name, never the values
+          rollouts:
+            integrationEnabled: false # Argo Rollouts isn't installed
+        controller:
+          rollouts:
+            integrationEnabled: false
+  destination:
+    server: https://kubernetes.default.svc # this same cluster
+    namespace: kargo
+  syncPolicy:
+    automated:
+      selfHeal: true # undo manual changes in the cluster
+      prune: true # delete resources that were removed from Git
+    syncOptions:
+      - CreateNamespace=true
