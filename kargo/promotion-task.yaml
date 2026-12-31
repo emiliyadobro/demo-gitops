@@ -1,0 +1,36 @@
+# The steps to promote a version. All three Stages share them.
+apiVersion: kargo.akuity.io/v1alpha1
+kind: PromotionTask
+metadata:
+  name: promote
+  namespace: demo
+spec:
+  vars:
+    - name: repoURL
+      value: https://github.com/emiliyadobro/demo-gitops.git
+    - name: image
+      value: ghcr.io/emiliyadobro/demo-app
+  steps:
+    - uses: git-clone # get the current files
+      config:
+        repoURL: ${{ vars.repoURL }}
+        checkout:
+          - branch: main
+            path: ./repo
+    - uses: yaml-update # change the tag for this environment only
+      config:
+        path: ./repo/apps/demo/overlays/${{ ctx.stage }}/kustomization.yaml
+        updates:
+          - key: images.0.newTag
+            value: ${{ imageFrom(vars.image).Tag }}
+    - uses: git-commit
+      config:
+        path: ./repo
+        message: "Promote demo-app ${{ imageFrom(vars.image).Tag }} to ${{ ctx.stage }}"
+    - uses: git-push
+      config:
+        path: ./repo
+    - uses: argocd-update # sync now and wait until it's done
+      config:
+        apps:
+          - name: demo-${{ ctx.stage }}
