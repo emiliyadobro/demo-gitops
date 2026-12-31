@@ -1,0 +1,54 @@
+# The order of environments: dev, then staging, then prod.
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Stage
+metadata:
+  name: dev
+  namespace: demo
+spec:
+  requestedFreight:
+    - origin:
+        kind: Warehouse
+        name: demo-app
+      sources:
+        direct: true # straight from the Warehouse
+  promotionTemplate:
+    spec:
+      steps:
+        - task:
+            name: promote
+---
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Stage
+metadata:
+  name: staging
+  namespace: demo
+spec:
+  requestedFreight:
+    - origin:
+        kind: Warehouse
+        name: demo-app
+      sources:
+        stages: [dev] # only versions that succeeded in dev
+  promotionTemplate:
+    spec:
+      steps:
+        - task:
+            name: promote
+---
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Stage
+metadata:
+  name: prod
+  namespace: demo
+spec:
+  requestedFreight:
+    - origin:
+        kind: Warehouse
+        name: demo-app
+      sources:
+        stages: [staging] # only versions that succeeded in staging
+  promotionTemplate:
+    spec:
+      steps:
+        - task:
+            name: promote

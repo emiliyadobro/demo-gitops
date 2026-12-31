@@ -18,6 +18,8 @@ spec:
   template:
     metadata:
       name: "demo-{{.env}}"
+      annotations: # let this Kargo Stage, and only this one, sync the app
+        kargo.akuity.io/authorized-stage: "demo:{{.env}}"
     spec:
       project: default
       source: # WHAT to deploy

@@ -1,0 +1,12 @@
+# Watches the registry and turns each new version into Freight.
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Warehouse
+metadata:
+  name: demo-app
+  namespace: demo
+spec:
+  interval: 5m0s # how often to look for new images
+  subscriptions:
+    - image:
+        repoURL: ghcr.io/emiliyadobro/demo-app
+        constraint: ^0.1.0 # any 0.1.x version, but not 0.2.0
