@@ -8,4 +8,4 @@ replicas:
     count: 1
 images:
   - name: ghcr.io/emiliyadobro/demo-app
-    newTag: v0.1.4 # the version this environment runs
+    newTag: v0.1.4
